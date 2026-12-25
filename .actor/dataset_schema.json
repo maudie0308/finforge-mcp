@@ -1,0 +1,33 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "action": { "type": "string", "title": "Action" },
+      "source": { "type": "string", "title": "Data Source" },
+      "base": { "type": "string", "title": "Base Currency" },
+      "indicatorCode": { "type": "string", "title": "Macro Indicator" },
+      "strategy": { "type": "string", "title": "Strategy" },
+      "summary": { "type": "object", "title": "Summary" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "FinForge Results",
+      "transformation": {
+        "fields": ["action", "source", "base", "indicatorCode", "strategy", "summary"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "action": { "label": "Tool Action", "format": "text" },
+          "source": { "label": "Source", "format": "text" },
+          "base": { "label": "Base FX", "format": "text" },
+          "indicatorCode": { "label": "Indicator", "format": "text" },
+          "strategy": { "label": "Strategy", "format": "text" },
+          "summary": { "label": "Summary", "format": "object" }
+        }
+      }
+    }
+  }
+}

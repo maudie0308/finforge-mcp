@@ -1,0 +1,135 @@
+{
+  "title": "FinForge MCP",
+  "description": "Select an action and edit its matching JSON field. Only the selected field runs. All prefills include offline-safe data so smoke runs execute deterministically.",
+  "type": "object",
+  "schemaVersion": 1,
+  "required": ["action"],
+  "properties": {
+    "action": {
+      "title": "Action",
+      "type": "string",
+      "description": "Choose the financial tool to execute.",
+      "editor": "select",
+      "enum": [
+        "convert_fx_rates",
+        "fetch_worldbank_macro",
+        "backtest_ohlcv_strategy",
+        "model_saas_economics",
+        "validate_financial_ids"
+      ],
+      "enumTitles": [
+        "Convert FX Rates",
+        "Fetch World Bank Macro",
+        "Backtest OHLCV Strategy",
+        "Model SaaS Economics",
+        "Validate Financial IDs"
+      ],
+      "default": "convert_fx_rates",
+      "prefill": "convert_fx_rates"
+    },
+    "convert_fx_rates": {
+      "title": "Convert FX Rates",
+      "type": "object",
+      "editor": "json",
+      "description": "Convert amounts using official Frankfurter/ECB rates (omit customRates) or deterministic offline customRates, with optional basis-point spread.",
+      "prefill": {
+        "amount": 10000,
+        "base": "USD",
+        "symbols": ["EUR", "GBP", "JPY"],
+        "spreadBps": 35,
+        "customRates": {
+          "EUR": 0.9215,
+          "GBP": 0.788,
+          "JPY": 154.25
+        }
+      }
+    },
+    "fetch_worldbank_macro": {
+      "title": "Fetch World Bank Macro",
+      "type": "object",
+      "editor": "json",
+      "description": "Query World Bank v2 macroeconomic indicators (omit mockSeries for live API) with YoY growth statistics.",
+      "prefill": {
+        "indicator": "GDP_GROWTH",
+        "countries": ["USA", "DEU"],
+        "startYear": 2020,
+        "endYear": 2024,
+        "mockSeries": [
+          { "country": "USA", "countryName": "United States", "year": 2020, "value": -2.21 },
+          { "country": "USA", "countryName": "United States", "year": 2021, "value": 5.8 },
+          { "country": "USA", "countryName": "United States", "year": 2022, "value": 1.94 },
+          { "country": "USA", "countryName": "United States", "year": 2023, "value": 2.54 },
+          { "country": "USA", "countryName": "United States", "year": 2024, "value": 2.8 },
+          { "country": "DEU", "countryName": "Germany", "year": 2020, "value": -3.83 },
+          { "country": "DEU", "countryName": "Germany", "year": 2021, "value": 3.16 },
+          { "country": "DEU", "countryName": "Germany", "year": 2022, "value": 1.81 },
+          { "country": "DEU", "countryName": "Germany", "year": 2023, "value": -0.27 },
+          { "country": "DEU", "countryName": "Germany", "year": 2024, "value": -0.2 }
+        ]
+      }
+    },
+    "backtest_ohlcv_strategy": {
+      "title": "Backtest OHLCV Strategy",
+      "type": "object",
+      "editor": "json",
+      "description": "Run an anti-lookahead T+1 next-open OHLCV backtest with IS/OOS overfit audit (educational research analytics only).",
+      "prefill": {
+        "strategy": "compare_all",
+        "initialCapital": 10000,
+        "commissionBps": 10,
+        "slippageBps": 5,
+        "params": {
+          "fastPeriod": 3,
+          "slowPeriod": 8,
+          "bollingerPeriod": 8,
+          "donchianEntryPeriod": 6,
+          "donchianExitPeriod": 4,
+          "rsiPeriod": 6
+        },
+        "data": "date,open,high,low,close,volume\n2025-01-01,100.0,101.5,99.2,100.8,1200\n2025-01-02,100.8,102.0,100.1,101.4,1350\n2025-01-03,101.4,102.4,100.5,101.0,1100\n2025-01-04,101.0,101.6,99.4,99.8,1420\n2025-01-05,99.8,100.5,98.1,98.6,1580\n2025-01-06,98.6,99.4,97.2,97.5,1690\n2025-01-07,97.5,98.9,96.8,98.4,1490\n2025-01-08,98.4,100.2,98.0,99.9,1510\n2025-01-09,99.9,102.1,99.5,101.8,1620\n2025-01-10,101.8,104.0,101.3,103.5,1800\n2025-01-11,103.5,105.8,103.0,105.2,1950\n2025-01-12,105.2,107.1,104.8,106.7,2100\n2025-01-13,106.7,108.9,106.1,108.3,2250\n2025-01-14,108.3,109.5,107.0,107.4,1850\n2025-01-15,107.4,108.1,105.2,105.6,1920\n2025-01-16,105.6,106.3,103.5,104.0,1780\n2025-01-17,104.0,104.8,101.9,102.3,1890\n2025-01-18,102.3,103.1,100.5,101.1,1760\n2025-01-19,101.1,102.6,100.4,102.2,1640\n2025-01-20,102.2,104.5,101.9,104.1,1790\n2025-01-21,104.1,106.4,103.8,106.0,1980\n2025-01-22,106.0,108.3,105.6,107.9,2150\n2025-01-23,107.9,110.2,107.5,109.8,2310\n2025-01-24,109.8,111.7,109.1,111.2,2400\n2025-01-25,111.2,112.4,110.0,110.5,1960\n2025-01-26,110.5,111.0,108.4,108.9,1840\n2025-01-27,108.9,109.5,107.0,107.4,1790\n2025-01-28,107.4,108.8,106.9,108.5,1710\n2025-01-29,108.5,110.6,108.2,110.3,1920\n2025-01-30,110.3,112.9,110.0,112.5,2210\n2025-01-31,112.5,114.8,112.1,114.4,2380\n2025-02-01,114.4,116.5,114.0,116.1,2490\n2025-02-02,116.1,117.2,114.8,115.2,2050\n2025-02-03,115.2,116.0,113.5,114.0,1940\n2025-02-04,114.0,115.6,113.6,115.3,1890\n2025-02-05,115.3,117.8,115.0,117.4,2280"
+      }
+    },
+    "model_saas_economics": {
+      "title": "Model SaaS Economics",
+      "type": "object",
+      "editor": "json",
+      "description": "Compute LTV, LTV/CAC, CAC payback, break-even month, runway, ARR at Month 12 & 24, sensitivity matrix, and monthly cohort projection.",
+      "prefill": {
+        "startingMrr": 2000,
+        "monthlyNewCustomers": 25,
+        "arpu": 49,
+        "monthlyChurnPct": 4,
+        "grossMarginPct": 85,
+        "cac": 180,
+        "monthlyFixedCosts": 6000,
+        "startingCash": 50000
+      }
+    },
+    "validate_financial_ids": {
+      "title": "Validate Financial IDs",
+      "type": "object",
+      "editor": "json",
+      "description": "Batch validate IBAN (ISO 13616), masked card BIN/Luhn, EU VAT, LEI (ISO 17442), and invoice arithmetic.",
+      "prefill": {
+        "ibans": ["DE89370400440532013000", "GB29NWBK60161331926819"],
+        "cards": ["4242424242424242"],
+        "euVats": ["DE123456789", "FRXX999999999"],
+        "leis": ["5493001KJTIIGC8Y1R12"],
+        "invoices": [
+          {
+            "invoiceId": "INV-2026-001",
+            "currency": "USD",
+            "lineItems": [
+              { "description": "SaaS Annual Seat", "quantity": 5, "unitPrice": 120, "claimedLineTotal": 600 },
+              { "description": "Priority Support", "quantity": 1, "unitPrice": 150, "claimedLineTotal": 150 }
+            ],
+            "invoiceTaxRatePct": 10,
+            "claimedSubtotal": 750,
+            "claimedTax": 75,
+            "claimedTotal": 825
+          }
+        ]
+      }
+    }
+  }
+}

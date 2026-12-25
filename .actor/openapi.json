@@ -1,0 +1,218 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "FinForge MCP API",
+    "version": "1.0.0",
+    "description": "Pure-API & deterministic financial, macroeconomic, anti-lookahead OHLCV backtesting, SaaS unit economics, and financial identifier validation Standby MCP Server & REST API."
+  },
+  "servers": [
+    {
+      "url": "https://juicy-attic--finforge-mcp.apify.actor",
+      "description": "Apify Cloud Standby Server"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "healthCheck",
+        "summary": "Server readiness check",
+        "responses": {
+          "200": {
+            "description": "Service is healthy and ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "ok" },
+                    "server": { "type": "string", "example": "finforge-mcp" },
+                    "version": { "type": "string", "example": "1.0.0" },
+                    "tools": { "type": "array", "items": { "type": "string" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "operationId": "getOpenApiSpec",
+        "summary": "Return this OpenAPI 3.1.0 specification",
+        "responses": {
+          "200": {
+            "description": "OpenAPI 3.1.0 JSON document"
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "operationId": "mcpEndpoint",
+        "summary": "Model Context Protocol (Streamable HTTP) endpoint",
+        "description": "Stateless Streamable HTTP MCP transport exposing convert_fx_rates, fetch_worldbank_macro, backtest_ohlcv_strategy, model_saas_economics, and validate_financial_ids.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "JSON-RPC 2.0 MCP response" }
+        }
+      }
+    },
+    "/api/tools/convert_fx_rates": {
+      "post": {
+        "operationId": "convertFxRates",
+        "summary": "Convert amounts and fetch multi-currency FX rates (Frankfurter/ECB or offline customRates) with basis-point spread",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": { "type": "number", "default": 1000 },
+                  "base": { "type": "string", "default": "USD", "example": "USD" },
+                  "symbols": { "type": "array", "items": { "type": "string" }, "example": ["EUR", "GBP", "JPY"] },
+                  "date": { "type": "string", "example": "2025-01-15" },
+                  "startDate": { "type": "string", "example": "2025-01-01" },
+                  "endDate": { "type": "string", "example": "2025-01-31" },
+                  "spreadBps": { "type": "number", "default": 0, "example": 50 },
+                  "customRates": { "type": "object" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Converted amounts, effective rates, spread cost breakdown, and optional historical series" }
+        }
+      }
+    },
+    "/api/tools/fetch_worldbank_macro": {
+      "post": {
+        "operationId": "fetchWorldbankMacro",
+        "summary": "Query official World Bank v2 macroeconomic indicators with YoY growth statistics",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "indicator": { "type": "string", "default": "GDP_GROWTH", "example": "GDP_GROWTH" },
+                  "countries": { "type": "array", "items": { "type": "string" }, "default": ["USA"] },
+                  "startYear": { "type": "integer", "default": 2019 },
+                  "endYear": { "type": "integer", "default": 2024 },
+                  "mockSeries": { "type": "array", "items": { "type": "object" } }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Clean country time series, YoY deltas/growth rates, and summary statistics" }
+        }
+      }
+    },
+    "/api/tools/backtest_ohlcv_strategy": {
+      "post": {
+        "operationId": "backtestOhlcvStrategy",
+        "summary": "Run pure-TS anti-lookahead T+1 OHLCV backtest with IS/OOS overfit audit (educational research analytics)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["data"],
+                "properties": {
+                  "data": { "description": "OHLCV JSON array or CSV string (min 20 bars)" },
+                  "strategy": {
+                    "type": "string",
+                    "enum": ["sma_cross", "ema_trend", "bollinger_reversion", "donchian_breakout", "rsi_momentum", "compare_all"],
+                    "default": "sma_cross"
+                  },
+                  "params": { "type": "object" },
+                  "initialCapital": { "type": "number", "default": 10000 },
+                  "commissionBps": { "type": "number", "default": 10 },
+                  "slippageBps": { "type": "number", "default": 5 },
+                  "inSampleRatio": { "type": "number", "default": 0.7 },
+                  "annualizationFactor": { "type": "number", "default": 252 },
+                  "riskFreeRatePct": { "type": "number", "default": 0 },
+                  "includeTrades": { "type": "boolean", "default": true }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Full-sample, in-sample, out-of-sample quant metrics, overfit audit, and trade ledger" }
+        }
+      }
+    },
+    "/api/tools/model_saas_economics": {
+      "post": {
+        "operationId": "modelSaasEconomics",
+        "summary": "Model SaaS unit economics, runway, sensitivity matrix, and 24-month cohort cash flow",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "startingMrr": { "type": "number", "default": 2000 },
+                  "monthlyNewCustomers": { "type": "number", "default": 25 },
+                  "arpu": { "type": "number", "default": 49 },
+                  "monthlyChurnPct": { "type": "number", "default": 4 },
+                  "grossMarginPct": { "type": "number", "default": 85 },
+                  "cac": { "type": "number", "default": 180 },
+                  "monthlyFixedCosts": { "type": "number", "default": 6000 },
+                  "startingCash": { "type": "number", "default": 50000 },
+                  "months": { "type": "integer", "default": 24 },
+                  "monthlyNewCustomerGrowthPct": { "type": "number", "default": 0 },
+                  "expansionMrrPct": { "type": "number", "default": 0 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Unit economics (LTV, LTV/CAC, payback), break-even, runway, ARR M12/M24, sensitivity matrix, and monthly projection" }
+        }
+      }
+    },
+    "/api/tools/validate_financial_ids": {
+      "post": {
+        "operationId": "validateFinancialIds",
+        "summary": "Batch validate IBAN (ISO 13616), masked card BIN/Luhn, EU VAT, LEI (ISO 17442), and invoice arithmetic",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ibans": { "type": "array", "items": { "type": "string" } },
+                  "cards": { "type": "array", "items": { "type": "string" } },
+                  "euVats": { "type": "array", "items": { "type": "string" } },
+                  "leis": { "type": "array", "items": { "type": "string" } },
+                  "invoices": { "type": "array", "items": { "type": "object" } }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Per-item validation details, PCI-safe masked card summaries, and invoice reconciliation discrepancies" }
+        }
+      }
+    }
+  }
+}
