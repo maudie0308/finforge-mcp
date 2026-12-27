@@ -4,6 +4,8 @@
 [![MCP Streamable HTTP](https://img.shields.io/badge/MCP-Streamable%20HTTP-5144DC?style=for-the-badge)](https://apify.com/juicy_attic/finforge-mcp)
 [![Commercial Support](https://img.shields.io/badge/PayPal-Commercial%20License-00457C?style=for-the-badge&logo=paypal)](https://paypal.me/maxmaudie0308)
 
+[![FinForge MCP connector](https://glama.ai/mcp/connectors/io.github.maudie0308/finforge-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.maudie0308/finforge-mcp)
+
 > **Hosted Cloud Endpoint (Live on Apify Store)**: [`https://apify.com/juicy_attic/finforge-mcp`](https://apify.com/juicy_attic/finforge-mcp) · **Studio Catalog**: [`https://maudie0308.github.io/max-ai-studio/`](https://maudie0308.github.io/max-ai-studio/)
 
 Give AI agents (**Claude, ChatGPT, Codex, Cursor, Windsurf**) and workflow pipelines (**n8n, Make, Zapier**) **deterministic financial calculations, official ECB FX rates, World Bank macroeconomic series, anti-lookahead OHLCV backtesting, SaaS unit-economics modeling, and ISO/PCI-safe financial identifier validation** — in sub-second execution with **zero fragile scraping and zero external API keys required**.
